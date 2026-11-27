@@ -601,12 +601,20 @@ a:hover {
     background: rgb(40 0 0 / 0.82);
   }
 }
-.pop.is-bad::before {
+.pop.is-bad {
+  --ray: rgb(255 70 40 / 0.45);
+  --edge: rgb(255 70 40);
+}
+.pop.is-good {
+  --ray: rgb(255 205 50 / 0.55);
+  --edge: rgb(255 200 40);
+}
+.pop::before {
   content: '';
   position: absolute;
   inset: -45%;
   z-index: -1;
-  background: repeating-conic-gradient(rgb(255 70 40 / 0.45) 0 9deg, transparent 9deg 18deg);
+  background: repeating-conic-gradient(var(--ray) 0 9deg, transparent 9deg 18deg);
   mask: radial-gradient(circle, #000 25%, transparent 68%);
   animation: spin 6s linear infinite;
   pointer-events: none;
@@ -616,8 +624,10 @@ a:hover {
     transform: rotate(1turn);
   }
 }
+.pop img {
+  box-shadow: 0 0 0 3px var(--edge);
+}
 .pop.is-bad img {
-  box-shadow: 0 0 0 3px rgb(255 70 40);
   animation:
     pop-out 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
     shake 0.5s 0.45s ease-in-out;
@@ -632,12 +642,48 @@ a:hover {
     transform: translateX(10px) rotate(2deg);
   }
 }
+/* 왕관: 금빛으로 두 번 반짝이고, 사진이 통통 튄다 */
+.pop.is-good::backdrop {
+  animation: shine 0.8s ease-out forwards;
+}
+@keyframes shine {
+  0% {
+    background: rgb(255 255 255 / 0.95);
+  }
+  30% {
+    background: rgb(255 205 50 / 0.75);
+  }
+  55% {
+    background: rgb(255 250 225 / 0.92);
+  }
+  100% {
+    background: rgb(40 28 0 / 0.78);
+  }
+}
+.pop.is-good img {
+  animation:
+    pop-out 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    bounce 0.6s 0.45s ease-out;
+}
+@keyframes bounce {
+  30% {
+    transform: translateY(-16px) scale(1.03);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-6px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .mb-sticker,
   .pop img,
   .pop.is-bad img,
-  .pop.is-bad::before,
-  .pop.is-bad::backdrop {
+  .pop.is-good img,
+  .pop::before,
+  .pop.is-bad::backdrop,
+  .pop.is-good::backdrop {
     animation: none;
   }
 }

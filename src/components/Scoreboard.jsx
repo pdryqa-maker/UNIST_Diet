@@ -193,7 +193,30 @@ function playDoom() {
   osc.stop(t + 1.2);
 }
 
-/** 튀어나오는 사진. 바깥이나 사진을 누르거나 Esc로 닫는다. 해골(bad)은 화면이 번쩍이고 빛줄기가 돈다. */
+/** 왕관 효과음: 도-미-솔-도 팡파르 뒤에 반짝이는 높은 소리. */
+function playFanfare() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const ctx = new Ctx();
+  const t = ctx.currentTime;
+  const note = (type, freq, at, len, vol) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + len);
+  };
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note('triangle', f, t + i * 0.11, i === 3 ? 0.7 : 0.16, 0.3));
+  for (let k = 0; k < 6; k++) note('sine', 1800 + Math.random() * 1700, t + 0.45 + k * 0.06, 0.12, 0.08);
+  setTimeout(() => ctx.close(), 1600);
+}
+
+/** 튀어나오는 사진. 바깥이나 사진을 누르거나 Esc로 닫는다. 해골은 빨갛게 번쩍이며 흔들리고, 왕관은 금빛으로 반짝이며 튄다. */
 function PhotoPop({ src, kind, onClose }) {
   const ref = useRef(null);
   // React 18은 dialog의 close 이벤트를 onClose로 넘겨주지 않아 직접 듣는다 (Esc·클릭 모두 close로 모인다).
@@ -260,7 +283,7 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
                     className="mb-sticker"
                     style={{ '--col': i + 2 }}
                     onClick={() => {
-                      if (sticker.kind === 'bad') playDoom();
+                      (sticker.kind === 'bad' ? playDoom : playFanfare)();
                       setPop(sticker);
                     }}
                     aria-label="사진 보기"
