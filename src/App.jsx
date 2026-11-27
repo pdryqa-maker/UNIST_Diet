@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadDataset } from './lib/dataset.js';
 import { bestOf, byCafeteria, summarize, weekDates, weeklyTrend } from './lib/aggregate.js';
 import { CAFETERIA_ORDER, TIME_ORDER, currentMealTime } from './lib/menu.js';
+import { PROFILES } from './lib/scoring.js';
 import Shell, { ShellFrame } from './components/Shell.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
 import Notes from './components/Notes.jsx';
@@ -28,6 +29,11 @@ function pickTime(timesAvailable, isToday, wanted) {
 // 점수 높은 순. 동점이면 식당 순서를 따른다.
 const byScore = (a, b) => b.score - a.score || CAFETERIA_ORDER.indexOf(a.cafeteria) - CAFETERIA_ORDER.indexOf(b.cafeteria);
 
+const savedGoal = () => {
+  const g = window.localStorage.getItem('goal');
+  return g in PROFILES ? g : 'diet';
+};
+
 function scrollToTop() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -39,6 +45,7 @@ export default function App() {
   const [week, setWeek] = useState(null);
   const [wantedDate, setWantedDate] = useState(null);
   const [wantedTime, setWantedTime] = useState(null);
+  const [goal, setGoal] = useState(savedGoal);
 
   useEffect(() => {
     loadDataset()
@@ -49,9 +56,12 @@ export default function App() {
       .catch((e) => setError(e.message));
   }, []);
 
+  // 선택한 목적의 점수를 score로 얹어, 아래 집계·컴포넌트는 목적을 몰라도 된다.
+  const options = useMemo(() => (ds ? ds.options.map((o) => ({ ...o, score: o.scores[goal] })) : []), [ds, goal]);
+
   const view = useMemo(() => {
     if (!ds || !week) return null;
-    const weekOpts = ds.options.filter((o) => o.weekStart === week);
+    const weekOpts = options.filter((o) => o.weekStart === week);
     const datesWithMeals = new Set(weekOpts.map((o) => o.date));
     const date = pickDate(datesWithMeals, ds.today, wantedDate);
     const timesAvailable = new Set(weekOpts.filter((o) => o.date === date).map((o) => o.time));
@@ -69,9 +79,9 @@ export default function App() {
       ranking: byCafeteria(weekOpts).sort((a, b) => b.summary.score - a.summary.score),
       weekSummary: summarize(weekOpts),
     };
-  }, [ds, week, wantedDate, wantedTime]);
+  }, [ds, options, week, wantedDate, wantedTime]);
 
-  const trend = useMemo(() => (ds ? weeklyTrend(ds.options) : []), [ds]);
+  const trend = useMemo(() => weeklyTrend(options), [options]);
 
   if (error)
     return (
@@ -123,17 +133,30 @@ export default function App() {
         timesAvailable={view.timesAvailable}
         time={view.time}
         onTime={setWantedTime}
+        goal={goal}
+        onGoal={(g) => {
+          setGoal(g);
+          window.localStorage.setItem('goal', g);
+        }}
         liveStatus={ds.liveStatus}
         lastUpdated={ds.lastUpdated}
       />
 
       <main className="page">
-        <Scoreboard key={`${view.date}-${view.time}`} options={view.slot} date={view.date} time={view.time} best={view.best} />
+        <Scoreboard
+          key={`${view.date}-${view.time}`}
+          options={view.slot}
+          date={view.date}
+          time={view.time}
+          best={view.best}
+          goalKo={PROFILES[goal].ko}
+        />
 
         <Notes
           ranking={view.ranking}
           weekSummary={view.weekSummary}
           weekWord={weekWord}
+          goalKo={PROFILES[goal].ko}
           liveStatus={ds.liveStatus}
           lastUpdated={ds.lastUpdated}
         />

@@ -3,14 +3,14 @@ import { fmt0, fmt1, signed1 } from '../lib/format.js';
 import { DataStatus } from './Shell.jsx';
 
 /** 주석 여백: 점수 읽는 법, 그 주 요약, 추정치 고지. 넓은 화면에서는 기록표 오른쪽에 걸린다. */
-export default function Notes({ ranking, weekSummary, weekWord, liveStatus, lastUpdated }) {
+export default function Notes({ ranking, weekSummary, weekWord, goalKo, liveStatus, lastUpdated }) {
   return (
     <aside className="notes" aria-label="읽는 법과 요약">
       <section className="note">
         <h2>점수 읽는 법</h2>
         <p>
-          기준 5.0은 같은 끼니의 이전 식단 평균입니다. 칼로리·단백질·당류·지방이 평균보다 나은 만큼 더하고 못한 만큼 뺀 합계가 오른쪽
-          점수입니다.
+          지금은 <b>{goalKo}</b> 기준 점수입니다. 5.0은 같은 끼니의 이전 식단 평균이고, 그 목적에 더 맞을수록 높습니다. 위에서 목적을
+          바꿀 수 있습니다.
         </p>
         <p>
           <a href="#method">분석 방법 자세히</a>

@@ -1,5 +1,6 @@
 import { TIME_ORDER, TIMES } from '../lib/menu.js';
 import { dateTimeLabel, dayLabel, weekRangeLabel } from '../lib/format.js';
+import { PROFILE_ORDER, PROFILES } from '../lib/scoring.js';
 
 const STATUS_TEXT = {
   ok: '밥먹어U 실시간',
@@ -53,6 +54,8 @@ export default function Shell({
   timesAvailable,
   time,
   onTime,
+  goal,
+  onGoal,
   liveStatus,
   lastUpdated,
 }) {
@@ -109,6 +112,14 @@ export default function Shell({
         {TIME_ORDER.map((t) => (
           <button key={t} className="meal" aria-pressed={t === time} disabled={!timesAvailable.has(t)} onClick={() => onTime(t)}>
             {TIMES[t].ko}
+          </button>
+        ))}
+      </div>
+
+      <div className="meals goals" role="group" aria-label="목적">
+        {PROFILE_ORDER.map((p) => (
+          <button key={p} className="meal" aria-pressed={p === goal} onClick={() => onGoal(p)}>
+            {PROFILES[p].ko}
           </button>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { TIME_ORDER, TIMES } from '../lib/menu.js';
 import { MAX_FACTOR, REFERENCE_SHARE, RULES } from '../lib/nutrition.js';
-import { FEATURES } from '../lib/scoring.js';
+import { PROFILE_ORDER, PROFILES, REFILL_SERVINGS } from '../lib/scoring.js';
 import { fmt0, fmt1 } from '../lib/format.js';
 
 export default function Methodology({ baselines, fallbackFactor }) {
@@ -62,17 +62,29 @@ export default function Methodology({ baselines, fallbackFactor }) {
         </div>
 
         <div className="method-block">
-          <h3>3. 다이어트 적합도 점수 (0–10, 평균 5)</h3>
+          <h3>3. 목적별 적합도 점수 (0–10, 평균 5)</h3>
           <ul>
+            {PROFILE_ORDER.map((p) => (
+              <li key={p}>
+                <b>{PROFILES[p].ko}</b>:{' '}
+                {PROFILES[p].features.map((f, i) => (
+                  <span key={f.key}>
+                    {i > 0 && ' · '}
+                    {f.label} {f.dir < 0 ? '↓' : '↑'} ({f.weight})
+                  </span>
+                ))}
+              </li>
+            ))}
             <li>
-              지표:{' '}
-              {FEATURES.map((f, i) => (
-                <span key={f.key}>
-                  {i > 0 && ' · '}
-                  {f.label} {f.dir < 0 ? '↓' : '↑'} (가중치 {f.weight})
-                </span>
-              ))}
-              . 칼로리는 낮을수록, 단백질 에너지비는 높을수록, 당류·지방 에너지비는 낮을수록 좋게 봅니다.
+              제육·김치찜·불고기 같은 고기 요리, 수육·보쌈, 오징어·해물, 마파두부, 카레, 탕수육·강정, 미트볼·완자·폭찹, 소시지·햄,
+              순대, 두부·계란 반찬, 덮밥은 <b>무제한 배식</b>이라 벌크업 점수에서 {REFILL_SERVINGS}인분을 더 퍼 간다고 보고
+              단백질·칼로리를 더합니다. 함박·떡갈비·너비아니, 돈까스, 치킨너겟, 생선구이, 오븐 닭구이, 닭다리·닭봉·윙처럼 한 장·한 개로
+              나오는 메뉴와 국·탕, 어묵·전·건새우·젓갈처럼 고기가 조금 든 반찬은 추정한 양 그대로 셉니다.
+            </li>
+            <li>
+              가중치 순서의 근거: 벌크업은 한 끼 단백질(체중 1kg당 0.4–0.55g, 20–40g 권장)이 잉여 칼로리(하루 +300–500kcal면 충분)보다
+              우선이고, 칼로리는 추가밥으로 채울 수 있습니다. 혈당관리는 식후 혈당의 대부분이 탄수화물 양과 종류로 설명됩니다. 정확한
+              수치는 판단값입니다.
             </li>
             <li>
               각 지표를 <b>이전 식단(기준 기간)의 같은 식사시간 분포</b>로 z-점수화해 가중합한 뒤, 그 원점수를 다시 기준 기간 분포로
@@ -85,8 +97,8 @@ export default function Methodology({ baselines, fallbackFactor }) {
                 <span key={t}>
                   {i > 0 && ' · '}
                   {TIMES[t].ko} {baselines[t].from}~{baselines[t].to} ({fmt0(baselines[t].n)}끼
-                  {baselines[t].usedFallback ? ', 데이터 부족으로 전체 기간 사용' : ''}, 평균 {fmt0(baselines[t].features.kcal.mean)}kcal ·
-                  단백질 {fmt1(baselines[t].features.protein.mean)}%)
+                  {baselines[t].usedFallback ? ', 데이터 부족으로 전체 기간 사용' : ''}, 평균 {fmt0(baselines[t].kcal)}kcal · 단백질{' '}
+                  {fmt1(baselines[t].proteinPct)}%)
                 </span>
               ))}
               . 이번 주 이전에 제공된 모든 식단이며, 데이터가 쌓일수록 늘어납니다.
@@ -98,7 +110,7 @@ export default function Methodology({ baselines, fallbackFactor }) {
           <h3>한계</h3>
           <p>
             메뉴명만으로 만든 추정치이므로 실제 레시피·배식량과 차이가 있습니다. 점수는 UNIST 식당끼리의 상대 비교용이며 의학적 영양
-            평가가 아닙니다. 개인별 적정 섭취량은 성별·체중·활동량에 따라 다릅니다.
+            평가가 아닙니다. 혈당관리 점수는 GI(혈당지수) 자료 없이 탄수화물·당류로만 본 것이라 치료 목적의 식단 관리를 대신하지 않습니다. 개인별 적정 섭취량은 성별·체중·활동량에 따라 다릅니다.
           </p>
         </div>
       </div>

@@ -1,13 +1,10 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { CAFETERIAS, TIMES } from '../lib/menu.js';
 import { CATEGORY_KO } from '../lib/nutrition.js';
-import { FEATURES, scoreBand } from '../lib/scoring.js';
-import { dateLong, fmt0, fmt1, signed1, signOf } from '../lib/format.js';
+import { scoreBand } from '../lib/scoring.js';
+import { dateLong, fmt0, fmt1 } from '../lib/format.js';
 import { MACROS } from '../lib/macros.js';
 import MixBar from './MixBar.jsx';
-
-// 라인스코어 열 머리. scoring.js의 지표 이름에서 '비율'을 뗀 짧은 이름.
-const FACTOR_SHORT = { kcal: '칼로리', protein: '단백질', sugar: '당류', fat: '지방' };
 
 function Caret() {
   return (
@@ -53,6 +50,7 @@ function Lineup({ o }) {
                     <td>
                       <div className="item">
                         <span className="name">{i.name}</span>
+                        {i.refill && <span className="refill">무제한</span>}
                         <span className="rule" title={rule}>
                           {rule}
                         </span>
@@ -79,87 +77,80 @@ function Lineup({ o }) {
   );
 }
 
-function Row({ o, rank, isBest, open, onToggle, lineupId }) {
+const G_LABELS = [...MACROS.map((m) => m.short), '당'];
+
+/** 급식표의 세로 칸 하나: 머리(순위·식당·점수) / 메뉴 / kcal / 탄·단·지·당. 칸 전체가 펼침 버튼이다. */
+function Column({ o, rank, col, isBest, open, onToggle }) {
   const caf = CAFETERIAS[o.cafeteria];
   const n = o.nutrients;
   const band = scoreBand(o.score);
   const scoreText = fmt1(o.score);
   return (
-    <>
-      <tr role="row" className={`row${open ? ' is-open' : ''}`} onClick={onToggle}>
-        <td role="cell" className="c-who">
-          <div className="who">
-            <span className="rank">
-              {rank}
-              <span className="sr-only">위</span>
-            </span>
-            <button type="button" className="who-btn" aria-expanded={open} aria-controls={lineupId}>
-              {caf.ko}
-              <Caret />
-            </button>
-            <div className="who-meta">
-              <span>
-                {o.variant}
-                {o.title ? ` · ${o.title}` : ''}
-              </span>
-              {isBest && <span className="pick">추천</span>}
-            </div>
-          </div>
-        </td>
-        <td role="cell" className="c-menu">
-          {o.items
-            .filter((i) => !i.implied)
-            .map((i) => i.name)
-            .join(' · ')}
-        </td>
-        <td role="cell" className="c-kcal" data-label="kcal">
-          <span className="v">{fmt0(n.kcal)}</span>
-          {o.kcalSource !== 'official' && <span className="est">추정</span>}
-        </td>
-        {MACROS.map((m) => (
-          <td role="cell" key={m.key} className="c-g" data-label={m.short}>
-            <span className="v">{fmt0(n[m.key])}</span>
-          </td>
-        ))}
-        <td role="cell" className="c-g" data-label="당">
-          <span className="v">{fmt0(n.sugar)}</span>
-        </td>
-        <td role="cell" className="c-ls c-base" data-label="기준">
-          <span className="v">5.0</span>
-        </td>
-        {FEATURES.map((f) => {
-          const c = o.contributions[f.key];
-          return (
-            <td role="cell" key={f.key} className={`c-ls is-${signOf(c)}`} data-label={FACTOR_SHORT[f.key]}>
-              <span className="v">{signed1(c)}</span>
-            </td>
-          );
-        })}
-        <td role="cell" className="c-total" title={`${scoreText}점 · ${band.ko}`}>
-          <span className={`score${scoreText.length > 3 ? ' is-wide' : ''}`}>{scoreText}</span>
+    <button
+      type="button"
+      className={`mb-col${open ? ' is-open' : ''}`}
+      style={{ '--col': col }}
+      aria-expanded={open}
+      aria-controls="lineup"
+      onClick={onToggle}
+    >
+      <span className="mb-head">
+        <span className="mb-who">
+          <span className="rank">
+            {rank}
+            <span className="sr-only">위</span>
+          </span>
+          <span className="mb-name">
+            {caf.ko}
+            <Caret />
+          </span>
+        </span>
+        <span className="who-meta">
+          <span>
+            {o.variant}
+            {o.title ? ` · ${o.title}` : ''}
+          </span>
+          {isBest && <span className="pick">추천</span>}
+        </span>
+        <span className={`mb-score${scoreText.length > 3 ? ' is-wide' : ''}`} title={`${scoreText}점 · ${band.ko}`}>
+          {scoreText}
           <span className="sr-only">점, {band.ko}</span>
-        </td>
-      </tr>
-      {open && (
-        <tr role="row" className="lineup-row" id={lineupId}>
-          <td role="cell" colSpan={13}>
-            <Lineup o={o} />
-          </td>
-        </tr>
-      )}
-    </>
+        </span>
+      </span>
+      <span className="mb-menu">
+        {o.items
+          .filter((i) => !i.implied)
+          .map((i, k) => (
+            <span key={k} className="mb-item">
+              {i.name}
+              {i.refill && <span className="refill">무제한</span>}
+            </span>
+          ))}
+      </span>
+      <span className="mb-kcal" data-label="kcal">
+        <span className="v">{fmt0(n.kcal)}</span>
+        {o.kcalSource !== 'official' && <span className="est">추정</span>}
+      </span>
+      <span className="mb-g">
+        {[n.carb, n.protein, n.fat, n.sugar].map((v, k) => (
+          <span key={k} className="v" data-label={G_LABELS[k]}>
+            {fmt0(v)}
+          </span>
+        ))}
+      </span>
+    </button>
   );
 }
 
 /**
- * 한 끼의 기록표. 식단마다 한 행이고, 기준 5.0에 지표별 가감점이 더해져 오른쪽 끝 점수가 된다.
- * 행을 누르면 메뉴별 추정 기록이 펼쳐진다. 태블릿 폭 이상에서는 처음에 1위 행이 펼쳐져 있고,
+ * 한 끼의 급식표. 식단마다 세로 칸 하나이고, 칸 머리에 선택한 목적의 점수가 있다.
+ * 칸을 누르면 아래에 메뉴별 추정 기록이 펼쳐진다. 태블릿 폭 이상에서는 처음에 1위 행이 펼쳐져 있고,
  * 펼친 기록이 화면 한 장을 넘는 휴대폰 폭에서는 식단끼리의 비교가 먼저 보이도록 모두 접어 둔다.
  * (부모가 key로 날짜·끼니를 넘겨, 끼니가 바뀌면 펼침 상태가 초기화된다.)
  */
 const WIDE = '(min-width: 720px)';
 
-export default function Scoreboard({ options, date, time, best }) {
+export default function Scoreboard({ options, date, time, best, goalKo }) {
   const [openId, setOpenId] = useState(() => (window.matchMedia(WIDE).matches ? (best?.id ?? null) : null));
   const hasChoice = options.length > 1;
 
@@ -171,78 +162,41 @@ export default function Scoreboard({ options, date, time, best }) {
         </h1>
         {options.length > 0 && (
           <p>
-            식단 {options.length}개{hasChoice ? ' · 점수 높은 순' : ''}
+            식단 {options.length}개{hasChoice ? ` · ${goalKo} 점수 높은 순` : ''}
           </p>
         )}
         <p className="board-note">영양은 메뉴명 기반 추정치 · UNIST 비공식 서비스</p>
       </div>
 
       {options.length ? (
-        <table className="box" role="table">
-          <colgroup>
-            <col className="w-who" />
-            <col />
-            <col className="w-kcal" />
-            <col className="w-g" span={4} />
-            <col className="w-ls" span={5} />
-            <col className="w-total" />
-          </colgroup>
-          <thead role="rowgroup">
-            <tr role="row" className="groups">
-              <td role="presentation" colSpan={3} />
-              <th role="columnheader" colSpan={4} scope="colgroup">
-                <span className="g-label">추정 영양 g</span>
-              </th>
-              <th role="columnheader" colSpan={5} scope="colgroup">
-                <span className="g-label">평균 대비 가감점</span>
-              </th>
-              <td role="presentation" />
-            </tr>
-            <tr role="row">
-              <th role="columnheader" scope="col" className="h-who">
-                식당 · 식단
-              </th>
-              <th role="columnheader" scope="col" className="h-menu">
-                메뉴
-              </th>
-              <th role="columnheader" scope="col" className="h-n">
-                kcal
-              </th>
-              {MACROS.map((m) => (
-                <th role="columnheader" scope="col" key={m.key} className="h-n">
-                  <abbr title={m.ko}>{m.short}</abbr>
-                </th>
-              ))}
-              <th role="columnheader" scope="col" className="h-n">
-                <abbr title="당류">당</abbr>
-              </th>
-              <th role="columnheader" scope="col" className="h-ls">
-                기준
-              </th>
-              {FEATURES.map((f) => (
-                <th role="columnheader" scope="col" key={f.key} className="h-ls">
-                  {FACTOR_SHORT[f.key]}
-                </th>
-              ))}
-              <th role="columnheader" scope="col" className="h-total">
-                점수
-              </th>
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            {options.map((o, i) => (
-              <Row
-                key={o.id}
+        <div className="mb" style={{ '--n': options.length }}>
+          <span className="mb-label" style={{ gridRow: 2 }}>
+            메뉴
+          </span>
+          <span className="mb-label" style={{ gridRow: 3 }}>
+            kcal
+          </span>
+          <span className="mb-label" style={{ gridRow: 4 }}>
+            탄단지당 g
+          </span>
+          {options.map((o, i) => (
+            <Fragment key={o.id}>
+              <Column
                 o={o}
                 rank={i + 1}
+                col={i + 2}
                 isBest={hasChoice && best?.id === o.id}
                 open={openId === o.id}
                 onToggle={() => setOpenId((cur) => (cur === o.id ? null : o.id))}
-                lineupId={`lineup-${i}`}
               />
-            ))}
-          </tbody>
-        </table>
+              {openId === o.id && (
+                <div className="mb-lineup" id="lineup">
+                  <Lineup o={o} />
+                </div>
+              )}
+            </Fragment>
+          ))}
+        </div>
       ) : (
         <p className="empty">
           <b>이 끼니에는 운영하는 식당이 없습니다.</b>

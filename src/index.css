@@ -468,6 +468,227 @@ a:hover {
     display: none;
   }
 }
+
+/* 급식표: 이름표 열 + 식단마다 세로 칸 하나. 네 줄(머리·메뉴·kcal·영양)을 칸끼리 맞춘다 */
+.mb {
+  display: grid;
+  grid-template-columns: 80px repeat(var(--n), minmax(0, 1fr));
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.mb-label {
+  grid-column: 1;
+  padding: 12px 8px 12px 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.mb-col {
+  grid-column: var(--col);
+  grid-row: 1 / span 4;
+  display: grid;
+  grid-template-rows: subgrid;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease);
+}
+.mb-col:hover {
+  background: color-mix(in srgb, var(--sheet) 55%, var(--paper));
+}
+.mb-col.is-open {
+  background: var(--sheet);
+}
+.mb-col:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.mb-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+.mb-who {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.mb-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 1.1875rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.mb-name svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--ink-2);
+  transition: transform 0.2s var(--ease);
+}
+.mb-col.is-open .mb-name svg {
+  transform: rotate(180deg);
+}
+.mb-score {
+  align-self: flex-start;
+  margin: 6px 0 0 -6px;
+  padding: 4px 6px 2px;
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 3.25rem;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.mb-score.is-wide {
+  font-size: 2.75rem;
+}
+.mb-col.is-open .mb-score {
+  background: var(--hi);
+}
+.mb-menu,
+.mb-kcal,
+.mb-g {
+  padding: 12px;
+  border-top: 1px solid var(--rule);
+}
+.mb-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.mb-item {
+  overflow-wrap: anywhere;
+}
+.mb-item .refill {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.mb-kcal .v {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.mb-kcal .est {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+.mb-g {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mb-g .v {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.mb-lineup {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.mb-lineup .lineup-body {
+  padding: 2px 14px 18px;
+}
+@container board (max-width: 940px) {
+  .mb {
+    grid-template-columns: 56px repeat(var(--n), minmax(0, 1fr));
+  }
+  .mb-label {
+    padding-left: 0;
+  }
+  .mb-head,
+  .mb-menu,
+  .mb-kcal,
+  .mb-g {
+    padding-inline: 8px;
+  }
+  .mb-score {
+    font-size: 2.75rem;
+  }
+  .mb-score.is-wide {
+    font-size: 2.25rem;
+  }
+  .mb-g .v {
+    font-size: 1.0625rem;
+  }
+}
+/* 휴대폰 폭: 칸이 위아래로 쌓이고, 숫자마다 이름표가 붙는다 */
+@container board (max-width: 620px) {
+  .mb {
+    display: block;
+  }
+  .mb-label {
+    display: none;
+  }
+  .mb-col {
+    width: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: none;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .mb-col:first-of-type {
+    border-top: 0;
+  }
+  .mb-head {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 14px 6px;
+  }
+  .mb-who,
+  .mb-head .who-meta {
+    grid-column: 1;
+  }
+  .mb-score {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0 -6px 0 0;
+    font-size: clamp(3rem, 15cqi, 4rem);
+  }
+  .mb-menu {
+    grid-column: 1 / -1;
+    padding: 4px 14px 12px;
+    border-top: 0;
+  }
+  .mb-kcal,
+  .mb-g {
+    padding: 8px 14px 12px;
+  }
+  .mb-g {
+    padding-left: 0;
+  }
+  .mb-kcal::before,
+  .mb-g .v::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-family: var(--font);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .mb-lineup .lineup-body {
+    padding: 4px 14px 20px;
+  }
+}
 .box {
   width: 100%;
   border-collapse: collapse;
@@ -481,9 +702,6 @@ a:hover {
 }
 .box .w-g {
   width: 44px;
-}
-.box .w-ls {
-  width: 48px;
 }
 .box .w-total {
   width: 132px;
@@ -510,9 +728,6 @@ a:hover {
 }
 .box > thead .h-n {
   padding-right: 8px;
-}
-.box > thead .h-ls {
-  text-align: center;
 }
 .box > thead .h-total {
   padding-right: 12px;
@@ -634,24 +849,6 @@ a:hover {
 .c-g .v {
   font-size: 1.25rem;
   font-weight: 500;
-  color: var(--ink-2);
-}
-.row > .c-ls {
-  border-left: 1px solid var(--rule);
-  background: var(--sheet);
-  text-align: center;
-}
-.row:hover > .c-ls {
-  background: var(--sheet);
-}
-.c-ls .v {
-  font-size: 1.375rem;
-  font-weight: 600;
-}
-.row > .c-base {
-  border-left: 2px solid var(--ink);
-}
-.c-base .v {
   color: var(--ink-2);
 }
 .is-pos .v {
@@ -792,6 +989,15 @@ a:hover {
 .item .name {
   flex: none;
 }
+.refill {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--ink-2);
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .item .rule {
   min-width: 0;
   overflow: hidden;
@@ -862,20 +1068,12 @@ a:hover {
     background: var(--hi);
   }
   .row > .c-kcal,
-  .row > .c-g,
-  .row > .c-ls {
+  .row > .c-g {
     grid-row: 3;
+    grid-column: span 2;
     padding: 8px 0 12px;
     border-top: 1px solid var(--rule);
     text-align: center;
-  }
-  .row > .c-ls,
-  .row:hover > .c-ls {
-    border-left: 0;
-    background: none;
-  }
-  .row > .c-base {
-    border-left: 2px solid var(--ink);
   }
   .score {
     font-size: clamp(3.25rem, 15cqi, 4.5rem);
@@ -902,6 +1100,7 @@ a:hover {
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
   .box > thead th {
+    grid-column: span 2;
     padding: 0 0 6px;
     border-bottom: 0;
     text-align: center;
@@ -915,11 +1114,8 @@ a:hover {
   .box > thead .h-total {
     display: none;
   }
-  .box > thead .groups th:first-of-type {
-    grid-column: 2 / 6;
-  }
-  .box > thead .groups th:last-of-type {
-    grid-column: 6 / 11;
+  .box > thead .groups th {
+    grid-column: 3 / 11;
   }
 }
 /* 휴대폰 폭: 숫자가 두 줄로 나뉘고 칸마다 이름표가 붙는다 */
@@ -933,17 +1129,6 @@ a:hover {
   }
   .box > tbody {
     border-top: 3px solid var(--ink);
-  }
-  .row > .c-kcal,
-  .row > .c-g {
-    grid-column: span 2;
-  }
-  .row > .c-ls {
-    grid-row: 4;
-    grid-column: span 2;
-  }
-  .row > .c-base {
-    border-left: 0;
   }
   .row > td[data-label]::before {
     content: attr(data-label);
@@ -1160,7 +1345,13 @@ a:hover {
   color: var(--t-neg2-ink);
 }
 
-/* ── 주간 점수표 ───────────────────────────────────── */
+/* ── 주간 급식표 ───────────────────────────────────── */
+/* 칸마다 메뉴가 들어가 좁은 폭에서는 가로로 스크롤한다. 2px 여백은 지금 보고 있는 끼니의 테가 잘리지 않게. */
+.week-scroll {
+  overflow-x: auto;
+  margin: -2px;
+  padding: 2px;
+}
 .week {
   width: 100%;
   border-collapse: separate;
@@ -1203,8 +1394,18 @@ a:hover {
   display: inline-block;
   padding: 0 14px;
 }
+/* 식단 이름 열은 가로 스크롤해도 왼쪽에 남는다 */
+.week thead th:first-child,
+.week .rowh,
+.week .time span {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+}
 .week .rowh {
-  padding: 0 8px 0 14px;
+  padding: 8px 8px 0 14px;
+  vertical-align: top;
   font-size: 0.8125rem;
   font-weight: 500;
   text-align: left;
@@ -1212,23 +1413,55 @@ a:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* height: 1px은 칸 안의 버튼이 행 높이를 다 채우게 하는 표 높이 기준이다 */
 .week td {
+  height: 1px;
   padding: 0;
+  vertical-align: top;
 }
 .week td button {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
-  height: 40px;
-  padding: 0;
+  height: 100%;
+  min-height: 40px;
+  padding: 7px 8px 9px;
   border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+/* 메뉴를 접으면 점수만 칸 가운데에 */
+.week:not(.has-menu) td button {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.week:not(.has-menu) .rowh {
+  padding-top: 0;
+  vertical-align: middle;
+}
+.week.has-menu {
+  min-width: 900px;
+}
+.wk-score {
   font-family: var(--font-num);
   font-size: 1.25rem;
   font-weight: 600;
-  cursor: pointer;
+  line-height: 1;
 }
-.week td button.tone-pos2,
-.week td button.tone-neg2 {
+.week td button.tone-pos2 .wk-score,
+.week td button.tone-neg2 .wk-score {
   font-weight: 800;
+}
+.wk-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .week td button:hover {
   box-shadow: inset 0 0 0 2px var(--ink);
@@ -1278,6 +1511,7 @@ a:hover {
 }
 .week .na {
   display: block;
+  padding-top: 8px;
   color: var(--ink-2);
   text-align: center;
 }
@@ -1296,7 +1530,9 @@ a:hover {
     font-size: 0.75rem;
   }
   .week td button {
-    height: 44px;
+    min-height: 44px;
+  }
+  .wk-score {
     font-size: 1.0625rem;
   }
 }
