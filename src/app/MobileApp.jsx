@@ -128,7 +128,11 @@ function Sheet({ o, onClose }) {
             </dd>
           </div>
         </dl>
-        <div className="ma-mix" role="img" aria-label={`에너지 구성 탄수화물 ${fmt0(pct.carb)}%, 단백질 ${fmt0(pct.protein)}%, 지방 ${fmt0(pct.fat)}%`}>
+        <div
+          className="ma-mix"
+          role="img"
+          aria-label={`에너지 구성 탄수화물 ${fmt0(pct.carb)}%, 단백질 ${fmt0(pct.protein)}%, 지방 ${fmt0(pct.fat)}%`}
+        >
           <span className="ma-carb" style={{ flexGrow: pct.carb }} />
           <span className="ma-protein" style={{ flexGrow: pct.protein }} />
           <span className="ma-fat" style={{ flexGrow: pct.fat }} />
@@ -218,7 +222,9 @@ function TodayTab({ ds, options, goal, onGoal }) {
         <p className="ma-brand">UNIST Diet</p>
         <p className="ma-date">{monthDay(date)}</p>
       </header>
-      <h1 className="ma-hello">{isToday ? `${TIMES[time].ko}, 어디서 먹을까요?` : `${dayLabel(date).dow}요일 ${TIMES[time].ko} 미리 보기`}</h1>
+      <h1 className="ma-hello">
+        {isToday ? `${TIMES[time].ko}, 어디서 먹을까요?` : `${dayLabel(date).dow}요일 ${TIMES[time].ko} 미리 보기`}
+      </h1>
       <GoalPicker goal={goal} onGoal={onGoal} />
 
       {best ? (
@@ -257,7 +263,12 @@ function TodayTab({ ds, options, goal, onGoal }) {
         ))}
       </div>
 
-      <Segmented label="끼니" items={TIME_ORDER.map((t) => ({ key: t, ko: TIMES[t].ko, disabled: !times.has(t) }))} value={time} onChange={setTime} />
+      <Segmented
+        label="끼니"
+        items={TIME_ORDER.map((t) => ({ key: t, ko: TIMES[t].ko, disabled: !times.has(t) }))}
+        value={time}
+        onChange={setTime}
+      />
 
       <section className="ma-list" aria-label={`${TIMES[time].ko} 식단 ${slot.length}개, 점수 높은 순`}>
         {slot.map((o) => (
@@ -294,7 +305,9 @@ function WeekTab({ ds, options, goal, onGoal }) {
           {days.map(({ d, avg }) => (
             <div key={d} className={`ma-bar${d === ds.today ? ' is-today' : ''}`}>
               <span className="ma-val">{avg == null ? '' : fmt1(avg)}</span>
-              <span className="ma-col">{avg != null && <span className={`ma-fill is-${toneOf(avg)}`} style={{ height: `${avg * 10}%` }} />}</span>
+              <span className="ma-col">
+                {avg != null && <span className={`ma-fill is-${toneOf(avg)}`} style={{ height: `${avg * 10}%` }} />}
+              </span>
               <span className="ma-day">{dayLabel(d).dow}</span>
             </div>
           ))}
