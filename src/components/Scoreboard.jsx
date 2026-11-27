@@ -160,24 +160,51 @@ const shuffled = (names) => names.map((n) => `${import.meta.env.BASE_URL}friends
 
 function stickerFor(o, i, photos) {
   if (!photos) return null;
-  if (o.score <= BAD_SCORE) return { icon: '💀', src: photos.bad[i % photos.bad.length] };
-  if (o.score >= GOOD_SCORE) return { icon: '👑', src: photos.good[i % photos.good.length] };
+  if (o.score <= BAD_SCORE) return { icon: '💀', kind: 'bad', src: photos.bad[i % photos.bad.length] };
+  if (o.score >= GOOD_SCORE) return { icon: '👑', kind: 'good', src: photos.good[i % photos.good.length] };
   return null;
 }
 
-/** 튀어나오는 사진. 바깥이나 사진을 누르거나 Esc로 닫는다. */
-function PhotoPop({ src, onClose }) {
+/** 해골 효과음: 파일 없이 Web Audio로 만든다. "쾅"(잡음) + 낮게 떨어지는 톱니파. 누르는 순간에만 울린다. */
+function playDoom() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const ctx = new Ctx();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const tone = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(330, t);
+  osc.frequency.exponentialRampToValueAtTime(38, t + 1.1);
+  tone.gain.setValueAtTime(0.0001, t);
+  tone.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
+  tone.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  osc.connect(tone).connect(ctx.destination);
+  const noise = ctx.createBufferSource();
+  noise.buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.45), ctx.sampleRate);
+  const d = noise.buffer.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  const boom = ctx.createGain();
+  boom.gain.value = 0.35;
+  noise.connect(boom).connect(ctx.destination);
+  osc.onended = () => ctx.close();
+  osc.start(t);
+  noise.start(t);
+  osc.stop(t + 1.2);
+}
+
+/** 튀어나오는 사진. 바깥이나 사진을 누르거나 Esc로 닫는다. 해골(bad)은 화면이 번쩍이고 빛줄기가 돈다. */
+function PhotoPop({ src, kind, onClose }) {
   const ref = useRef(null);
   // React 18은 dialog의 close 이벤트를 onClose로 넘겨주지 않아 직접 듣는다 (Esc·클릭 모두 close로 모인다).
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog.open) dialog.showModal(); // 개발 모드(StrictMode)는 effect를 두 번 돌린다
-
     dialog.addEventListener('close', onClose);
     return () => dialog.removeEventListener('close', onClose);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- onClose는 setState라 처음 것으로 충분하다
   return (
-    <dialog ref={ref} className="pop" onClick={onClose}>
+    <dialog ref={ref} className={`pop is-${kind}`} onClick={onClose}>
       <img src={src} alt="" />
     </dialog>
   );
@@ -187,7 +214,7 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
   const [openId, setOpenId] = useState(() => (window.matchMedia(WIDE).matches ? (best?.id ?? null) : null));
   // 끼니가 바뀌면(부모가 key로 다시 마운트) 사진 순서도 새로 섞는다. 같은 끼니 안에서는 칸마다 다른 사진.
   const [photos] = useState(() => (FRIENDS ? { bad: shuffled(BAD_PHOTOS), good: shuffled(GOOD_PHOTOS) } : null));
-  const [popSrc, setPopSrc] = useState(null);
+  const [pop, setPop] = useState(null);
   const hasChoice = options.length > 1;
 
   return (
@@ -232,7 +259,10 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
                     type="button"
                     className="mb-sticker"
                     style={{ '--col': i + 2 }}
-                    onClick={() => setPopSrc(sticker.src)}
+                    onClick={() => {
+                      if (sticker.kind === 'bad') playDoom();
+                      setPop(sticker);
+                    }}
                     aria-label="사진 보기"
                   >
                     {sticker.icon}
@@ -253,7 +283,7 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
           위에서 다른 요일이나 끼니를 골라 보세요.
         </p>
       )}
-      {popSrc && <PhotoPop src={popSrc} onClose={() => setPopSrc(null)} />}
+      {pop && <PhotoPop src={pop.src} kind={pop.kind} onClose={() => setPop(null)} />}
     </section>
   );
 }

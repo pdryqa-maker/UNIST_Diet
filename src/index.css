@@ -557,6 +557,7 @@ a:hover {
   padding: 0;
   border: 0;
   background: transparent;
+  outline: none;
   overflow: visible;
   cursor: pointer;
 }
@@ -576,9 +577,67 @@ a:hover {
     opacity: 0;
   }
 }
+/* 해골: 화면이 세 번 번쩍이고(1초에 3번 이하), 사진 뒤로 빨간 빛줄기가 돌고, 사진이 흔들린다 */
+.pop.is-bad::backdrop {
+  animation: flash 0.9s ease-out forwards;
+}
+@keyframes flash {
+  0% {
+    background: rgb(255 255 255 / 0.95);
+  }
+  15% {
+    background: rgb(15 19 32 / 0.8);
+  }
+  33% {
+    background: rgb(220 30 20 / 0.85);
+  }
+  50% {
+    background: rgb(15 19 32 / 0.8);
+  }
+  66% {
+    background: rgb(255 255 255 / 0.9);
+  }
+  100% {
+    background: rgb(40 0 0 / 0.82);
+  }
+}
+.pop.is-bad::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: repeating-conic-gradient(rgb(255 70 40 / 0.45) 0 9deg, transparent 9deg 18deg);
+  mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: spin 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pop.is-bad img {
+  box-shadow: 0 0 0 3px rgb(255 70 40);
+  animation:
+    pop-out 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    shake 0.5s 0.45s ease-in-out;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-10px) rotate(-2deg);
+  }
+  40%,
+  80% {
+    transform: translateX(10px) rotate(2deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .mb-sticker,
-  .pop img {
+  .pop img,
+  .pop.is-bad img,
+  .pop.is-bad::before,
+  .pop.is-bad::backdrop {
     animation: none;
   }
 }
