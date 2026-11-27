@@ -1,0 +1,666 @@
+/* 휴대폰용 앱 화면 (?app). 연한 세이지 바탕 위 흰 카드, 라임 하나가 "지금 고를 곳"을 가리킨다.
+   - 가장 센 면은 추천 카드(라임) 하나뿐. 나머지 카드는 흰 바탕에 점수 알약만 색을 띤다.
+   - 점수 색은 초록(맞음)·호박(보통)·산호(안 맞음) 세 가지이고 언제나 숫자·구간 이름과 함께 나온다.
+   - 모서리는 위계를 따른다: 추천 28px > 카드 22px > 알약·칩 999px.
+   - 메인 대시보드 CSS와 섞이지 않도록 클래스는 모두 ma- 로 시작한다. */
+.ma {
+  --ma-bg: #f2f4ec;
+  --ma-card: #ffffff;
+  --ma-ink: #1c2416;
+  --ma-ink-2: #6b7464;
+  --ma-line: #e2e6d8;
+  --ma-lime: #d6f18e;
+  --ma-lime-2: #b8e35c;
+  --ma-green: #3c8a2e;
+  --ma-amber: #c98a12;
+  --ma-coral: #d9583a;
+  --ma-c-carb: #b8e35c;
+  --ma-c-protein: #3c8a2e;
+  --ma-c-fat: #e9c46a;
+  min-height: 100dvh;
+  background: var(--ma-bg);
+  color: var(--ma-ink);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+body:has(.ma) {
+  background: #f2f4ec;
+}
+.ma :focus-visible {
+  outline: 2px solid var(--ma-ink);
+  outline-offset: 2px;
+}
+/* 기본 여백 지우기는 명시도 0으로 둬서 아래 클래스들의 margin이 이긴다 */
+:where(.ma) :where(h1, h2, p) {
+  margin: 0;
+}
+.ma-main {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));
+}
+.ma-sub {
+  color: var(--ma-ink-2);
+  font-size: 0.8125rem;
+}
+
+/* 머리: 작은 이름 + 날짜, 큰 인사 */
+.ma-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.ma-brand {
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: -0.02em;
+}
+.ma-date {
+  color: var(--ma-ink-2);
+  font-size: 0.8125rem;
+}
+.ma-hello {
+  margin: 18px 0 16px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* 알약 모양 선택 (목적·끼니) */
+.ma-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ma-card);
+}
+.ma-seg button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ma-ink-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.ma-seg button[aria-pressed='true'] {
+  background: var(--ma-ink);
+  color: #fff;
+}
+.ma-seg button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* 추천 카드: 화면에서 가장 센 면 */
+.ma-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 22px;
+  padding: 22px 18px 22px 22px;
+  border-radius: 28px;
+  background: var(--ma-lime);
+}
+.ma-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+.ma-hero-text > p:first-child {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #3f5a12;
+}
+.ma-hero h2 {
+  margin: 2px 0 4px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.ma-hero .ma-sub {
+  color: #4b5b31;
+}
+.ma-hero-btn {
+  margin-top: 14px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ma-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ma-hero-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.ma-hero-ring > span {
+  position: absolute;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.ma-hero-ring b {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.ma-hero.is-empty {
+  display: block;
+}
+.ma-hero.is-empty h2 {
+  font-size: 1.125rem;
+}
+.ma-ring .ma-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.65);
+}
+.ma-ring .ma-arc {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ma-ring.is-good .ma-arc {
+  stroke: var(--ma-green);
+}
+.ma-ring.is-mid .ma-arc {
+  stroke: var(--ma-amber);
+}
+.ma-ring.is-bad .ma-arc {
+  stroke: var(--ma-coral);
+}
+
+/* 요일 띠 */
+.ma-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.ma-days button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+.ma-days span {
+  color: var(--ma-ink-2);
+  font-size: 0.75rem;
+}
+.ma-days b {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.ma-days button[aria-pressed='true'] {
+  background: var(--ma-lime-2);
+}
+.ma-days button[aria-pressed='true'] span {
+  color: var(--ma-ink);
+}
+.ma-days button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ma-days i {
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ma-ink);
+}
+
+/* 식단 카드 */
+.ma-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ma-card {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ma-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.ma-card:active {
+  transform: scale(0.98);
+}
+.ma-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ma-card-head b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ma-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ma-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ma-bg);
+  font-size: 0.8125rem;
+}
+.ma-chip.ma-more {
+  color: var(--ma-ink-2);
+}
+.ma-card-foot {
+  display: flex;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ma-line);
+  color: var(--ma-ink-2);
+  font-size: 0.8125rem;
+}
+.ma-card-foot b {
+  color: var(--ma-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* 점수 알약: 숫자 + 구간 이름 */
+.ma-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ma-pill b {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ma-pill.is-good {
+  background: #e4f4d3;
+  color: #24601a;
+}
+.ma-pill.is-mid {
+  background: #fbf0d4;
+  color: #7a5307;
+}
+.ma-pill.is-bad {
+  background: #fbe3dc;
+  color: #93311b;
+}
+
+/* 아래에서 올라오는 상세 */
+.ma-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--ma-card);
+  color: var(--ma-ink);
+  animation: ma-up 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ma-sheet::backdrop {
+  background: rgb(28 36 22 / 0.45);
+}
+@keyframes ma-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.ma-sheet-in {
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.ma-grip {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 16px;
+  border-radius: 999px;
+  background: var(--ma-line);
+}
+.ma-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ma-sheet h2 {
+  outline: none;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ma-sheet-head p {
+  color: var(--ma-ink-2);
+  font-size: 0.875rem;
+}
+.ma-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 18px 0 14px;
+}
+.ma-stats div {
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--ma-bg);
+}
+.ma-stats dt {
+  color: var(--ma-ink-2);
+  font-size: 0.75rem;
+}
+.ma-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.ma-stats small {
+  margin-left: 2px;
+  color: var(--ma-ink-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.ma-mix {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+.ma-mix span {
+  border-radius: 999px;
+}
+.ma-mix .ma-carb,
+.ma-mix-legend .ma-carb::before {
+  background: var(--ma-c-carb);
+}
+.ma-mix .ma-protein,
+.ma-mix-legend .ma-protein::before {
+  background: var(--ma-c-protein);
+}
+.ma-mix .ma-fat,
+.ma-mix-legend .ma-fat::before {
+  background: var(--ma-c-fat);
+}
+.ma-mix-legend {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--ma-ink-2);
+  font-size: 0.75rem;
+}
+.ma-mix-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+.ma-dishes {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ma-dishes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid var(--ma-line);
+  font-size: 0.9375rem;
+}
+.ma-dishes .ma-name {
+  overflow-wrap: anywhere;
+}
+.ma-dishes .ma-num {
+  color: var(--ma-ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.ma-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ma-lime);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.ma-note {
+  margin-top: 12px;
+  color: var(--ma-ink-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.ma-close {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ma-ink);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 이번 주 */
+.ma-panel {
+  margin-top: 16px;
+  padding: 20px 18px;
+  border-radius: 22px;
+  background: var(--ma-card);
+}
+.ma-panel h2 {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ma-panel > .ma-sub {
+  margin-top: 4px;
+}
+.ma-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 200px;
+  margin-top: 18px;
+}
+.ma-bar {
+  display: grid;
+  grid-template-rows: 18px 1fr 20px;
+  justify-items: center;
+  gap: 4px;
+}
+.ma-bar .ma-val {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ma-bar .ma-col {
+  position: relative;
+  width: 100%;
+  max-width: 30px;
+  border-radius: 999px;
+  background: var(--ma-bg);
+  overflow: hidden;
+}
+.ma-bar .ma-fill {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 999px;
+}
+.ma-bar .ma-fill.is-good {
+  background: var(--ma-lime-2);
+}
+.ma-bar .ma-fill.is-mid {
+  background: #f1d28a;
+}
+.ma-bar .ma-fill.is-bad {
+  background: #f0a892;
+}
+.ma-bar.is-today .ma-fill.is-good {
+  background: var(--ma-green);
+}
+.ma-bar.is-today .ma-fill.is-mid {
+  background: var(--ma-amber);
+}
+.ma-bar.is-today .ma-fill.is-bad {
+  background: var(--ma-coral);
+}
+.ma-bar .ma-day {
+  color: var(--ma-ink-2);
+  font-size: 0.8125rem;
+}
+.ma-bar.is-today .ma-day {
+  color: var(--ma-ink);
+  font-weight: 800;
+}
+/* 5.0 기준선: 막대 영역(18px 값 줄 아래, 20px 요일 줄 위)의 절반 높이 */
+.ma-baseline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(22px + (100% - 22px - 24px) / 2);
+  border-top: 1.5px dashed var(--ma-ink-2);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.ma-rank {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ma-rank li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--ma-line);
+}
+.ma-rank li:first-child {
+  border-top: 0;
+}
+.ma-rank .ma-pos {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ma-bg);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.ma-rank li:first-child .ma-pos {
+  background: var(--ma-lime);
+}
+.ma-rank .ma-who {
+  min-width: 0;
+}
+.ma-rank b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* 아래 탭 바 */
+.ma-tabs {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 4px;
+  width: min(calc(100% - 32px), 408px);
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--ma-ink);
+  transform: translateX(-50%);
+}
+.ma-tabs button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(255 255 255 / 0.65);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ma-tabs button[aria-current='page'] {
+  background: var(--ma-lime-2);
+  color: var(--ma-ink);
+}
+.ma-tabs svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ma-tabs :focus-visible {
+  outline-color: #fff;
+}
+
+.ma-state {
+  padding: 40vh 0 0;
+  text-align: center;
+  color: var(--ma-ink-2);
+}
+.ma-state h1 {
+  color: var(--ma-ink);
+  font-size: 1.25rem;
+}
+.ma-state p {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-sheet,
+  .ma-ring .ma-arc,
+  .ma-card {
+    animation: none;
+    transition: none;
+  }
+}

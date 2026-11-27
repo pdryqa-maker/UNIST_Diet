@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
@@ -8,8 +8,18 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import App from './App.jsx';
 import './index.css';
 
+// ?app 이면 휴대폰용 앱 화면. 따로 내려받는 조각이라 메인 대시보드는 그 코드를 받지 않는다.
+const MobileApp = lazy(() => import('./app/MobileApp.jsx'));
+const appMode = new URLSearchParams(window.location.search).has('app');
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    {appMode ? (
+      <Suspense fallback={null}>
+        <MobileApp />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </React.StrictMode>,
 );
