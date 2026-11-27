@@ -154,8 +154,8 @@ const WIDE = '(min-width: 720px)';
 const FRIENDS = new URLSearchParams(window.location.search).has('friends');
 const BAD_SCORE = 4;
 const GOOD_SCORE = 7;
-const BAD_PHOTOS = Array.from({ length: 12 }, (_, i) => `${i + 1}`);
-const GOOD_PHOTOS = Array.from({ length: 8 }, (_, i) => `good-${i + 1}`);
+const BAD_PHOTOS = Array.from({ length: 13 }, (_, i) => `${i + 1}`);
+const GOOD_PHOTOS = Array.from({ length: 9 }, (_, i) => `good-${i + 1}`);
 const shuffled = (names) => names.map((n) => `${import.meta.env.BASE_URL}friends/${n}.jpg`).sort(() => Math.random() - 0.5);
 
 function stickerFor(o, i, photos) {
