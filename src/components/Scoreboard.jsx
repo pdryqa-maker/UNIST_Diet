@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { CAFETERIAS, TIMES } from '../lib/menu.js';
 import { CATEGORY_KO } from '../lib/nutrition.js';
 import { scoreBand } from '../lib/scoring.js';
@@ -150,8 +150,44 @@ function Column({ o, rank, col, isBest, open, onToggle }) {
  */
 const WIDE = '(min-width: 720px)';
 
+// 친구들용 주소(?friends)에서만: 점수 4.0 이하(💀)·7.0 이상(👑) 칸에 스티커가 붙고, 누르면 public/friends/의 사진이 무작위로 튀어나온다.
+const FRIENDS = new URLSearchParams(window.location.search).has('friends');
+const BAD_SCORE = 4;
+const GOOD_SCORE = 7;
+const BAD_PHOTOS = Array.from({ length: 12 }, (_, i) => `${i + 1}`);
+const GOOD_PHOTOS = Array.from({ length: 8 }, (_, i) => `good-${i + 1}`);
+const shuffled = (names) => names.map((n) => `${import.meta.env.BASE_URL}friends/${n}.jpg`).sort(() => Math.random() - 0.5);
+
+function stickerFor(o, i, photos) {
+  if (!photos) return null;
+  if (o.score <= BAD_SCORE) return { icon: '💀', src: photos.bad[i % photos.bad.length] };
+  if (o.score >= GOOD_SCORE) return { icon: '👑', src: photos.good[i % photos.good.length] };
+  return null;
+}
+
+/** 튀어나오는 사진. 바깥이나 사진을 누르거나 Esc로 닫는다. */
+function PhotoPop({ src, onClose }) {
+  const ref = useRef(null);
+  // React 18은 dialog의 close 이벤트를 onClose로 넘겨주지 않아 직접 듣는다 (Esc·클릭 모두 close로 모인다).
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog.open) dialog.showModal(); // 개발 모드(StrictMode)는 effect를 두 번 돌린다
+
+    dialog.addEventListener('close', onClose);
+    return () => dialog.removeEventListener('close', onClose);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- onClose는 setState라 처음 것으로 충분하다
+  return (
+    <dialog ref={ref} className="pop" onClick={onClose}>
+      <img src={src} alt="" />
+    </dialog>
+  );
+}
+
 export default function Scoreboard({ options, date, time, best, goalKo }) {
   const [openId, setOpenId] = useState(() => (window.matchMedia(WIDE).matches ? (best?.id ?? null) : null));
+  // 끼니가 바뀌면(부모가 key로 다시 마운트) 사진 순서도 새로 섞는다. 같은 끼니 안에서는 칸마다 다른 사진.
+  const [photos] = useState(() => (FRIENDS ? { bad: shuffled(BAD_PHOTOS), good: shuffled(GOOD_PHOTOS) } : null));
+  const [popSrc, setPopSrc] = useState(null);
   const hasChoice = options.length > 1;
 
   return (
@@ -179,23 +215,37 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
           <span className="mb-label" style={{ gridRow: 4 }}>
             탄단지당 g
           </span>
-          {options.map((o, i) => (
-            <Fragment key={o.id}>
-              <Column
-                o={o}
-                rank={i + 1}
-                col={i + 2}
-                isBest={hasChoice && best?.id === o.id}
-                open={openId === o.id}
-                onToggle={() => setOpenId((cur) => (cur === o.id ? null : o.id))}
-              />
-              {openId === o.id && (
-                <div className="mb-lineup" id="lineup">
-                  <Lineup o={o} />
-                </div>
-              )}
-            </Fragment>
-          ))}
+          {options.map((o, i) => {
+            const sticker = stickerFor(o, i, photos);
+            return (
+              <Fragment key={o.id}>
+                <Column
+                  o={o}
+                  rank={i + 1}
+                  col={i + 2}
+                  isBest={hasChoice && best?.id === o.id}
+                  open={openId === o.id}
+                  onToggle={() => setOpenId((cur) => (cur === o.id ? null : o.id))}
+                />
+                {sticker && (
+                  <button
+                    type="button"
+                    className="mb-sticker"
+                    style={{ '--col': i + 2 }}
+                    onClick={() => setPopSrc(sticker.src)}
+                    aria-label="사진 보기"
+                  >
+                    {sticker.icon}
+                  </button>
+                )}
+                {openId === o.id && (
+                  <div className="mb-lineup" id="lineup">
+                    <Lineup o={o} />
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
         </div>
       ) : (
         <p className="empty">
@@ -203,6 +253,7 @@ export default function Scoreboard({ options, date, time, best, goalKo }) {
           위에서 다른 요일이나 끼니를 골라 보세요.
         </p>
       )}
+      {popSrc && <PhotoPop src={popSrc} onClose={() => setPopSrc(null)} />}
     </section>
   );
 }

@@ -515,6 +515,73 @@ a:hover {
   gap: 4px;
   padding: 12px;
 }
+/* 친구들용 주소: 점수 4.0 이하·7.0 이상 칸의 점수 옆 스티커, 누르면 사진이 튀어나온다 */
+.mb-sticker {
+  grid-column: var(--col);
+  grid-row: 1;
+  justify-self: end;
+  align-self: end;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin: 0 10px 12px 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sheet);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: rotate(-8deg);
+  animation: wiggle 3.2s ease-in-out infinite;
+}
+.mb-sticker:hover {
+  animation: none;
+  transform: rotate(0) scale(1.12);
+}
+@keyframes wiggle {
+  0%,
+  86%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  90% {
+    transform: rotate(14deg) scale(1.08);
+  }
+  94% {
+    transform: rotate(-16deg) scale(1.08);
+  }
+}
+.pop {
+  max-width: min(90vw, 440px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  cursor: pointer;
+}
+.pop::backdrop {
+  background: rgb(15 19 32 / 0.7);
+}
+.pop img {
+  display: block;
+  width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  animation: pop-out 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop-out {
+  from {
+    transform: scale(0.15) rotate(-20deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-sticker,
+  .pop img {
+    animation: none;
+  }
+}
 .mb-who {
   display: flex;
   align-items: baseline;
@@ -651,6 +718,12 @@ a:hover {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 14px 14px 6px;
+  }
+  /* 쌓인 칸에서는 스티커가 칸 오른쪽 아래 모서리에 걸친다 */
+  .mb-sticker {
+    display: block;
+    margin: -22px 14px 0 auto;
+    position: relative;
   }
   .mb-who,
   .mb-head .who-meta {
