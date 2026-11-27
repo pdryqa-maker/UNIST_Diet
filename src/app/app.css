@@ -181,12 +181,70 @@ body:has(.ma) {
   stroke: var(--ma-coral);
 }
 
-/* 요일 띠 */
+/* 날짜 고르기: 겉은 글자, 속은 투명한 date 입력이라 누르면 기본 달력이 열린다 */
+.ma-datepick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--ma-card);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ma-datepick svg,
+.ma-wk-nav svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ma-datepick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ma-datepick:focus-within {
+  outline: 2px solid var(--ma-ink);
+  outline-offset: 2px;
+}
+
+/* 요일 띠: 양옆 꺾쇠로 주를 넘긴다 */
+.ma-week {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+}
+.ma-wk-nav {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ma-ink);
+  cursor: pointer;
+}
+.ma-wk-nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
 .ma-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: 2px;
 }
 .ma-days button {
   position: relative;

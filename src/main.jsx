@@ -9,8 +9,10 @@ import App from './App.jsx';
 import './index.css';
 
 // ?app 이면 휴대폰용 앱 화면. 따로 내려받는 조각이라 메인 대시보드는 그 코드를 받지 않는다.
+// 빌드할 때 VITE_DEFAULT_VIEW=app 이면 첫 화면이 앱 화면이고, ?dashboard 로 대시보드를 본다.
 const MobileApp = lazy(() => import('./app/MobileApp.jsx'));
-const appMode = new URLSearchParams(window.location.search).has('app');
+const params = new URLSearchParams(window.location.search);
+const appMode = params.has('app') || (import.meta.env.VITE_DEFAULT_VIEW === 'app' && !params.has('dashboard'));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

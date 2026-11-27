@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadDataset } from '../lib/dataset.js';
 import { bestOf, byCafeteria, weekDates } from '../lib/aggregate.js';
-import { CAFETERIAS, TIME_ORDER, TIMES, currentMealTime } from '../lib/menu.js';
+import { CAFETERIAS, TIME_ORDER, TIMES, addDays, currentMealTime, weekStartOf } from '../lib/menu.js';
 import { PROFILE_ORDER, PROFILES, mean, scoreBand } from '../lib/scoring.js';
 import { dayLabel, fmt0, fmt1 } from '../lib/format.js';
 import './app.css';
@@ -201,11 +201,34 @@ function MealCard({ o, onOpen }) {
   );
 }
 
+const Chevron = ({ dir }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d={dir === 'prev' ? 'M10 3 5 8l5 5' : dir === 'next' ? 'M6 3l5 5-5 5' : 'M3.5 6 8 10.5 12.5 6'} />
+  </svg>
+);
+
 function TodayTab({ ds, options, goal, onGoal }) {
-  const weekOpts = options.filter((o) => o.weekStart === ds.thisWeek);
-  const dates = weekDates(ds.thisWeek);
+  const first = ds.weekStarts[0];
+  const last = addDays(ds.weekStarts.at(-1), 6);
+  const [date, setDate] = useState(() => {
+    const today = options.some((o) => o.date === ds.today);
+    return today
+      ? ds.today
+      : (options
+          .filter((o) => o.weekStart === ds.weekStarts.at(-1))
+          .map((o) => o.date)
+          .sort()[0] ?? ds.today);
+  });
+  const week = weekStartOf(date);
+  const weekOpts = options.filter((o) => o.weekStart === week);
+  const dates = weekDates(week);
   const withMeals = new Set(weekOpts.map((o) => o.date));
-  const [date, setDate] = useState(() => (withMeals.has(ds.today) ? ds.today : [...withMeals].sort()[0]));
+  // 주를 넘기면 같은 요일로 간다. 그 요일에 식단이 없으면 그 주의 첫 식단 날로.
+  const moveWeek = (n) => {
+    const target = addDays(date, 7 * n);
+    const opts = options.filter((o) => o.weekStart === weekStartOf(target));
+    setDate(opts.some((o) => o.date === target) ? target : (opts.map((o) => o.date).sort()[0] ?? target));
+  };
   const dayOpts = weekOpts.filter((o) => o.date === date);
   const times = new Set(dayOpts.map((o) => o.time));
   const [wantedTime, setTime] = useState(() => currentMealTime());
@@ -220,11 +243,41 @@ function TodayTab({ ds, options, goal, onGoal }) {
     <>
       <header className="ma-top">
         <p className="ma-brand">UNIST Diet</p>
-        <p className="ma-date">{monthDay(date)}</p>
+        {/* 날짜를 누르면 휴대폰 기본 달력이 열린다 (다른 주로 바로 이동) */}
+        <label className="ma-datepick">
+          {monthDay(date)}
+          <Chevron dir="down" />
+          <input
+            type="date"
+            min={first}
+            max={last}
+            value={date}
+            onClick={(e) => e.currentTarget.showPicker?.()}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            aria-label="날짜 고르기"
+          />
+        </label>
       </header>
-      <h1 className="ma-hello">
-        {isToday ? `${TIMES[time].ko}, 어디서 먹을까요?` : `${dayLabel(date).dow}요일 ${TIMES[time].ko} 미리 보기`}
-      </h1>
+
+      <div className="ma-week">
+        <button type="button" className="ma-wk-nav" disabled={week <= first} onClick={() => moveWeek(-1)} aria-label="이전 주">
+          <Chevron dir="prev" />
+        </button>
+        <div className="ma-days" role="group" aria-label="요일">
+          {dates.map((d) => (
+            <button key={d} type="button" aria-pressed={d === date} disabled={!withMeals.has(d)} onClick={() => setDate(d)}>
+              <span>{dayLabel(d).dow}</span>
+              <b>{dayLabel(d).md.split('/')[1]}</b>
+              {d === ds.today && <i aria-label="오늘" />}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="ma-wk-nav" disabled={addDays(week, 6) >= last} onClick={() => moveWeek(1)} aria-label="다음 주">
+          <Chevron dir="next" />
+        </button>
+      </div>
+
+      <h1 className="ma-hello">{isToday ? `${TIMES[time].ko}, 어디서 먹을까요?` : `${monthDay(date)} ${TIMES[time].ko}`}</h1>
       <GoalPicker goal={goal} onGoal={onGoal} />
 
       {best ? (
@@ -249,19 +302,9 @@ function TodayTab({ ds, options, goal, onGoal }) {
       ) : (
         <section className="ma-hero is-empty">
           <h2>이 끼니에는 운영하는 식당이 없어요</h2>
-          <p className="ma-sub">아래에서 다른 요일이나 끼니를 골라 보세요.</p>
+          <p className="ma-sub">위에서 다른 날짜를, 아래에서 다른 끼니를 골라 보세요.</p>
         </section>
       )}
-
-      <div className="ma-days" role="group" aria-label="요일">
-        {dates.map((d) => (
-          <button key={d} type="button" aria-pressed={d === date} disabled={!withMeals.has(d)} onClick={() => setDate(d)}>
-            <span>{dayLabel(d).dow}</span>
-            <b>{dayLabel(d).md.split('/')[1]}</b>
-            {d === ds.today && <i aria-label="오늘" />}
-          </button>
-        ))}
-      </div>
 
       <Segmented
         label="끼니"
