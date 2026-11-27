@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadDataset } from '../lib/dataset.js';
 import { bestOf, byCafeteria, weekDates } from '../lib/aggregate.js';
-import { CAFETERIAS, TIME_ORDER, TIMES, addDays, currentMealTime, weekStartOf } from '../lib/menu.js';
+import { CAFETERIAS, CAFETERIA_ORDER, TIME_ORDER, TIMES, addDays, currentMealTime, weekStartOf } from '../lib/menu.js';
 import { PROFILE_ORDER, PROFILES, mean, scoreBand } from '../lib/scoring.js';
 import { dayLabel, fmt0, fmt1 } from '../lib/format.js';
 import './app.css';
@@ -207,6 +207,21 @@ const Chevron = ({ dir }) => (
   </svg>
 );
 
+// 끼니 하나를 "날짜-끼니순서"로 비교한다 (예: 2026-11-27-1 = 그날 점심).
+const slotKey = (d, t) => `${d}-${TIME_ORDER.indexOf(t)}`;
+
+/** 이 끼니에 문을 닫은 식당이 가장 가까이 연 끼니. 같은 끼니(점심이면 점심)를 먼저 찾고, 없으면 아무 끼니. 다음이 없으면 지난 것. */
+function nearestOpen(options, caf, date, time) {
+  const here = slotKey(date, time);
+  const mine = options.filter((o) => o.cafeteria === caf);
+  const same = mine.filter((o) => o.time === time);
+  const pool = same.length ? same : mine;
+  const keyed = pool.map((o) => [slotKey(o.date, o.time), o]);
+  const after = keyed.filter(([k]) => k > here).sort(([a], [b]) => a.localeCompare(b))[0];
+  const before = keyed.filter(([k]) => k < here).sort(([a], [b]) => b.localeCompare(a))[0];
+  return (after ?? before)?.[1] ?? null;
+}
+
 function TodayTab({ ds, options, goal, onGoal }) {
   const first = ds.weekStarts[0];
   const last = addDays(ds.weekStarts.at(-1), 6);
@@ -235,6 +250,14 @@ function TodayTab({ ds, options, goal, onGoal }) {
   const time = times.has(wantedTime) ? wantedTime : (TIME_ORDER.find((t) => times.has(t)) ?? wantedTime);
   const slot = dayOpts.filter((o) => o.time === time).sort((a, b) => b.score - a.score);
   const best = bestOf(slot);
+  // 이 끼니에 없는 식당도 "쉬어요" 카드로 보여 줘서, 메뉴가 빠진 게 아니라 문을 닫았다는 걸 알린다.
+  const closed = CAFETERIA_ORDER.filter((c) => !slot.some((o) => o.cafeteria === c));
+  const weekend = [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay());
+  const jumpTo = (o) => {
+    setDate(o.date);
+    setTime(o.time);
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
   const [openId, setOpenId] = useState(null);
   const open = slot.find((o) => o.id === openId);
   const isToday = date === ds.today;
@@ -317,6 +340,22 @@ function TodayTab({ ds, options, goal, onGoal }) {
         {slot.map((o) => (
           <MealCard key={o.id} o={o} onOpen={() => setOpenId(o.id)} />
         ))}
+        {closed.map((c) => {
+          const j = nearestOpen(options, c, date, time);
+          return (
+            <div key={c} className="ma-closed">
+              <span>
+                <b>{CAFETERIAS[c].ko}</b>
+                <span className="ma-sub">{weekend ? '주말에는 쉬어요' : `이 날 ${TIMES[time].ko}에는 운영하지 않아요`}</span>
+              </span>
+              {j && (
+                <button type="button" onClick={() => jumpTo(j)}>
+                  {dayLabel(j.date).md} ({dayLabel(j.date).dow}) {TIMES[j.time].ko} 메뉴 보기
+                </button>
+              )}
+            </div>
+          );
+        })}
       </section>
 
       {open && <Sheet o={open} onClose={() => setOpenId(null)} />}

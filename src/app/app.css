@@ -346,6 +346,34 @@ body:has(.ma) {
   font-weight: 700;
 }
 
+/* 이 끼니에 문 닫은 식당: 흐린 점선 카드 + 가장 가까운 운영 끼니로 가는 버튼 */
+.ma-closed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--ma-line);
+  border-radius: 22px;
+}
+.ma-closed b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ma-ink-2);
+}
+.ma-closed button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ma-ink);
+  border-radius: 999px;
+  background: var(--ma-card);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* 점수 알약: 숫자 + 구간 이름 */
 .ma-pill {
   flex: none;
